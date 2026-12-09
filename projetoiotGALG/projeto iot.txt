@@ -1,0 +1,34 @@
+objetivo: economia de energia elétrica para empresas
+
+estação meterologica que mede temperatura do ambiente la fora e desliga ar condicionado para economizar energia, fechando a janela caso ela esteja aberta
+
+identificar quantas pessoas estão no ambiente passar crachá tipo Embraer, ou sensor de proximidade
+
+ter varias salas, cada uma com um esp 32 que envia dados a respeito do consumo do ar condicionado daquela sala para um dispositivo central e armazena dados de consumo no remoto e pode ter um banco de dados para armazenar, para usar o ar condicionado ter que aproximar seu crachá, guarda dados da pessoa que utilizou e se esqueceu ligado.
+
+A temperatura do ar condicionado será baseada na quantidade de pessoa que tem na sala e da temperatura que está o ambiente lá fora 
+
+Base de dados com a quantidade de pessoas que estava na sala e o tempo que ficaram
+
+Ar condicionado e luz desligará automaticamente quando não tiver ninguém na sala
+
+Monitoramento de várias salas, por isso a utilização do LORA 
+
+Quarto de hotel, salas de reunião, sala de biblioteca
+
+Sensor de temperatura (externa) e manda para o ar condicionado a temperatura ideal
+
+Dois módulos, um para temperatura externa e outro para o crachá. Ou apenas o sensor do lado de fora 
+
+Como o ar condicionado irá ligar? 
+
+ESP32 central medindo temperatura externa, ESP32 para cada sala (crachá) e infravermelho 
+
+LORA mais seguro para não ter alteração de qualquer pessoa
+
+Bateria ou ligado na tomada? 
+
+Tela com a temperatura ideal 
+
+Heltec ESPLora V3 
+

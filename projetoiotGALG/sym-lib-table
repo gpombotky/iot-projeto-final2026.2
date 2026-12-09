@@ -1,0 +1,5 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "CEG006900") (type "KiCad") (uri "${KIPRJMOD}/CEG006900.kicad_sym") (options "") (descr ""))
+	(lib (name "WIFI_KIT_32__V3_") (type "KiCad") (uri "${KIPRJMOD}/WIFI_KIT_32__V3_.kicad_sym") (options "") (descr ""))
+)

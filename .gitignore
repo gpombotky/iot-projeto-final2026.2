@@ -1,0 +1,9 @@
+# KiCad / local history & temporary files
+.history/
+*.lck
+~*.lck
+*.bak
+*-backups/
+fp-info-cache
+*.kicad_pcb-bak
+*.kicad_sch-bak
