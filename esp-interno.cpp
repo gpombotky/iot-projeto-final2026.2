@@ -7,7 +7,7 @@
  * 
  * Arquitetura Dual-SPI por Hardware (ESP32-S3):
  * - Barramento SPI 1 (FSPI / SPI Global): Exclusivo para o rádio LoRa SX1262 da Heltec (pinos internos 9, 10, 11, 8).
- * - Barramento SPI 2 (HSPI / rfidSPI): Exclusivo para o RFID RC522 (pinos externos 6, 4, 5, 7) via biblioteca MFRC522v2.
+ * - Barramento SPI 2 (HSPI / rfidSPI): Exclusivo para o RFID RC522 (pinos externos 47, 4, 48, 33) via biblioteca MFRC522v2.
  * 
  * Baseado ESTRITAMENTE em:
  * - modularizacao/comunicacao-lora-receptor.cpp
@@ -47,17 +47,17 @@ PubSubClient mqttClient(espClient);
 // ---------------------------------------------------------------------------
 // 1. Configurações RFID RC522 em Barramento Hardware SPI Dedicado (HSPI)
 // ---------------------------------------------------------------------------
-#define SS_PIN   7
-#define RST_PIN  3
-#define SCK_PIN  6
+#define SS_PIN   33
+#define RST_PIN  21
+#define SCK_PIN  47
 #define MISO_PIN 4
-#define MOSI_PIN 5
+#define MOSI_PIN 48
 
 // Instância de controlador SPI em hardware exclusiva para o leitor RFID
 SPIClass rfidSPI(HSPI);
 
 MFRC522DriverPinSimple ss_pin(SS_PIN);
-MFRC522DriverSPI driver{ss_pin, rfidSPI, SPISettings(4000000, MSBFIRST, SPI_MODE0)};
+MFRC522DriverSPI driver{ss_pin, rfidSPI, SPISettings(500000, MSBFIRST, SPI_MODE0)};
 MFRC522 rfid{driver};
 
 // Guarda até 20 crachás (exatamente como em cracha-rfid.cpp)
@@ -95,7 +95,7 @@ void OnRxDone( uint8_t *payload, uint16_t size, int16_t rssi, int8_t snr );
 // 3. Sensor DHT Interno (idêntico a sensor-temp-umidade.cpp)
 // ---------------------------------------------------------------------------
 #define DHTTYPE    DHT11
-#define DHTPIN     19
+#define DHTPIN     34
 DHT_Unified dht(DHTPIN, DHTTYPE);
 
 // ---------------------------------------------------------------------------
@@ -224,12 +224,20 @@ void setup() {
     // 1. Inicializa MCU Heltec (OBRIGATÓRIO ser a primeira chamada)
     Mcu.begin(HELTEC_BOARD, SLOW_CLK_TPYE);
 
-    // 2. Inicializa Display OLED integrado da Heltec
+    // 2. Liga Vext e faz reset no GPIO 21 ANTES do OLED (compartilhado entre OLED e RC522)
     #ifdef Vext
     pinMode(Vext, OUTPUT);
     digitalWrite(Vext, LOW); // Liga alimentação do OLED na Heltec
     delay(50);
     #endif
+
+    pinMode(RST_PIN, OUTPUT);
+    digitalWrite(RST_PIN, LOW);
+    delay(50);
+    digitalWrite(RST_PIN, HIGH);
+    delay(50);
+
+    // 3. Inicializa Display OLED integrado da Heltec
     display.init();
     display.flipScreenVertically();
     display.setFont(ArialMT_Plain_10);
@@ -237,14 +245,7 @@ void setup() {
     display.drawString(0, 0, "Iniciando ESP Interno...");
     display.display();
 
-    // 3. Força reset físico no pino RST do RC522 para não travar (de cracha-rfid.cpp)
-    pinMode(RST_PIN, OUTPUT);
-    digitalWrite(RST_PIN, LOW);
-    delay(50);
-    digitalWrite(RST_PIN, HIGH);
-    delay(50);
-
-    // 4. Inicializa o barramento SPI dedicado (HSPI) para o RFID nos pinos 6, 4, 5, 7
+    // 4. Inicializa o barramento SPI dedicado (HSPI) para o RFID nos pinos 47, 4, 48, 33
     rfidSPI.begin(SCK_PIN, MISO_PIN, MOSI_PIN, SS_PIN);
     rfid.PCD_Init();
     delay(50);
@@ -271,7 +272,7 @@ void setup() {
 
     // 6. Inicializa sensor DHT interno
     dht.begin();
-    Serial.println("DHT interno inicializado no pino 19.");
+    Serial.println("DHT interno inicializado no pino 34.");
 
     #if USAR_WIFI_MQTT
     otaIniciarWiFi(WIFI_SSID, WIFI_PASSWORD);
@@ -390,7 +391,7 @@ void loop()
         processarRFID();
     }
 
-    // 3. Print periódico a cada 3 segundos (de cracha-rfid.cpp)
+    // 3. Print periódico a cada 3 segundos + auto-recuperação do RC522
     if (millis() - ultimoAviso > 3000) {
         ultimoAviso = millis();
         Serial.print("[Sistema rodando] Pessoas dentro da sala agora: ");
@@ -399,6 +400,13 @@ void loop()
                       tempInterna, tempExterna, calcularTemperaturaIdeal(tempInterna, tempExterna, qtdPessoas));
         Serial.print("[Diagnostico RFID] ");
         MFRC522Debug::PCD_DumpVersionToSerial(rfid, Serial);
+
+        byte versaoRFID = (byte)rfid.PCD_GetVersion();
+        if (versaoRFID != 0x91 && versaoRFID != 0x92) {
+            Serial.println("[RFID] Leitor travou! Reinicializando...");
+            rfid.PCD_Init();
+        }
+
         #if USAR_WIFI_MQTT
         publicarMQTT();
         #endif

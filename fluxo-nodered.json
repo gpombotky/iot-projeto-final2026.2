@@ -1,0 +1,770 @@
+[
+    {
+        "id": "67d809070022bb8d",
+        "type": "tab",
+        "label": "Fluxo 3",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "mqtt_pessoas",
+        "type": "mqtt in",
+        "z": "67d809070022bb8d",
+        "name": "Pessoas na Sala",
+        "topic": "sala/pessoas",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "broker_local",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 240,
+        "y": 280,
+        "wires": [
+            [
+                "dbg_pessoas",
+                "238cf975a63cc543"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_temp_int",
+        "type": "mqtt in",
+        "z": "67d809070022bb8d",
+        "name": "Temp Interna",
+        "topic": "sala/temperatura_interna",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "broker_local",
+        "inputs": 0,
+        "x": 230,
+        "y": 400,
+        "wires": [
+            [
+                "dbg_temp_int",
+                "7fb36f9b94f794bf",
+                "e88dc9f5784b31a3"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_temp_ext",
+        "type": "mqtt in",
+        "z": "67d809070022bb8d",
+        "name": "Temp Externa (LoRa)",
+        "topic": "sala/temperatura_externa",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "broker_local",
+        "inputs": 0,
+        "x": 240,
+        "y": 560,
+        "wires": [
+            [
+                "dbg_temp_ext",
+                "35f4e9d57a1ce4dd",
+                "e88dc9f5784b31a3"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_temp_ind",
+        "type": "mqtt in",
+        "z": "67d809070022bb8d",
+        "name": "Ar Condicionado Ideal",
+        "topic": "sala/temperatura_indicada",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "broker_local",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 260,
+        "y": 680,
+        "wires": [
+            [
+                "dbg_temp_ind",
+                "54ba018556141730",
+                "e88dc9f5784b31a3"
+            ]
+        ]
+    },
+    {
+        "id": "dbg_pessoas",
+        "type": "debug",
+        "z": "67d809070022bb8d",
+        "name": "Lotação",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 580,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "dbg_temp_int",
+        "type": "debug",
+        "z": "67d809070022bb8d",
+        "name": "Interna",
+        "active": true,
+        "tosidebar": true,
+        "complete": "payload",
+        "x": 480,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "dbg_temp_ext",
+        "type": "debug",
+        "z": "67d809070022bb8d",
+        "name": "Externa",
+        "active": true,
+        "tosidebar": true,
+        "complete": "payload",
+        "x": 520,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "dbg_temp_ind",
+        "type": "debug",
+        "z": "67d809070022bb8d",
+        "name": "Ar Ideal",
+        "active": true,
+        "tosidebar": true,
+        "complete": "payload",
+        "x": 540,
+        "y": 720,
+        "wires": []
+    },
+    {
+        "id": "b34c4d4fd941cbdb",
+        "type": "mqtt in",
+        "z": "67d809070022bb8d",
+        "name": "",
+        "topic": "sala/telemetria",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "broker_local",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 200,
+        "y": 820,
+        "wires": [
+            [
+                "8c4356be6fbf217b",
+                "0e18c27bc590e8c4"
+            ]
+        ]
+    },
+    {
+        "id": "8c4356be6fbf217b",
+        "type": "debug",
+        "z": "67d809070022bb8d",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 440,
+        "y": 820,
+        "wires": []
+    },
+    {
+        "id": "0e18c27bc590e8c4",
+        "type": "function",
+        "z": "67d809070022bb8d",
+        "name": "Montar SQL Insert",
+        "func": "const dados = msg.payload;\n\n// Verifica se o JSON recebido do ESP32 está completo\nif (!dados || typeof dados !== \"object\" || dados.pessoas === undefined) {\n    return null;\n}\n\n// Define o comando SQL em msg.topic (padrão exigido pelo nó mysql)\nmsg.topic = `INSERT INTO registros_sala (pessoas, temp_interna, temp_externa, temp_indicada)\n             VALUES (?, ?, ?, ?)`;\n\n// Passa os 4 valores na mesma ordem das interrogações (?)\nmsg.payload = [\n    Number(dados.pessoas),\n    Number(dados.temp_interna),\n    Number(dados.temp_externa),\n    Number(dados.temp_indicada)\n];\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 430,
+        "y": 900,
+        "wires": [
+            [
+                "bc6115f103c118cb"
+            ]
+        ]
+    },
+    {
+        "id": "fc515b24db018e37",
+        "type": "debug",
+        "z": "67d809070022bb8d",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 920,
+        "y": 900,
+        "wires": []
+    },
+    {
+        "id": "238cf975a63cc543",
+        "type": "ui-text",
+        "z": "67d809070022bb8d",
+        "group": "72ea8e734812c94c",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Pessoas na sala",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 560,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "e88dc9f5784b31a3",
+        "type": "ui-chart",
+        "z": "67d809070022bb8d",
+        "group": "5a5b721d09825df0",
+        "name": "",
+        "label": "Evolução das Temperaturas",
+        "order": 1,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": true,
+        "removeOlder": 1,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#0095ff",
+            "#ff0000",
+            "#ff7f0e",
+            "#2ca02c",
+            "#a347e1",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": 8,
+        "className": "",
+        "interpolation": "linear",
+        "x": 820,
+        "y": 580,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "7fb36f9b94f794bf",
+        "type": "ui-gauge",
+        "z": "67d809070022bb8d",
+        "name": "",
+        "group": "72ea8e734812c94c",
+        "order": 4,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Temperatura interna",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "°C",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "24",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "28",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "50",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 520,
+        "y": 340,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "35f4e9d57a1ce4dd",
+        "type": "ui-gauge",
+        "z": "67d809070022bb8d",
+        "name": "",
+        "group": "72ea8e734812c94c",
+        "order": 3,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Temperatura externa",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "ºC",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "24",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "28",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "50",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 580,
+        "y": 480,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "54ba018556141730",
+        "type": "ui-gauge",
+        "z": "67d809070022bb8d",
+        "name": "",
+        "group": "72ea8e734812c94c",
+        "order": 1,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Temperatura ideal",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "ºC",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "18",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "21",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "24",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": "18",
+        "max": "26",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 550,
+        "y": 660,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "bc6115f103c118cb",
+        "type": "mysql",
+        "z": "67d809070022bb8d",
+        "mydb": "66e84cce99bdee0d",
+        "name": "",
+        "x": 700,
+        "y": 900,
+        "wires": [
+            [
+                "fc515b24db018e37"
+            ]
+        ]
+    },
+    {
+        "id": "c69b9f78114cd711",
+        "type": "ui-button",
+        "z": "67d809070022bb8d",
+        "group": "a1f0c3d27b5e4002",
+        "name": "Atualizar firmware",
+        "label": "Atualizar firmware",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "update",
+        "iconPosition": "left",
+        "payload": "atualizar",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 330,
+        "y": 1080,
+        "wires": [
+            [
+                "83a9978c99908ba0"
+            ]
+        ]
+    },
+    {
+        "id": "83a9978c99908ba0",
+        "type": "mqtt out",
+        "z": "67d809070022bb8d",
+        "name": "Comando OTA",
+        "topic": "sala/ota/comando",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "broker_local",
+        "x": 590,
+        "y": 1080,
+        "wires": []
+    },
+    {
+        "id": "0941aba76e7a0a23",
+        "type": "mqtt in",
+        "z": "67d809070022bb8d",
+        "name": "Status OTA",
+        "topic": "sala/ota/status",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "broker_local",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 310,
+        "y": 1180,
+        "wires": [
+            [
+                "847b240ed96f1547",
+                "2495c7dccf15ba29"
+            ]
+        ]
+    },
+    {
+        "id": "847b240ed96f1547",
+        "type": "ui-text",
+        "z": "67d809070022bb8d",
+        "group": "a1f0c3d27b5e4002",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "Status no dashboard",
+        "label": "Status",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": true,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 610,
+        "y": 1160,
+        "wires": []
+    },
+    {
+        "id": "2495c7dccf15ba29",
+        "type": "debug",
+        "z": "67d809070022bb8d",
+        "name": "Status OTA",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 580,
+        "y": 1220,
+        "wires": []
+    },
+    {
+        "id": "broker_local",
+        "type": "mqtt-broker",
+        "name": "Mosquitto Local",
+        "broker": "broker.hivemq.com",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "72ea8e734812c94c",
+        "type": "ui-group",
+        "name": "Indicadores Atuais",
+        "page": "093118e5da274668",
+        "width": 6,
+        "height": 1,
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "5a5b721d09825df0",
+        "type": "ui-group",
+        "name": "Histórico térmico",
+        "page": "093118e5da274668",
+        "width": 6,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "66e84cce99bdee0d",
+        "type": "MySQLdatabase",
+        "name": "projetoarcondicionado",
+        "host": "127.0.0.1",
+        "port": "3306",
+        "db": "iot_sala",
+        "tz": "",
+        "charset": "UTF8"
+    },
+    {
+        "id": "a1f0c3d27b5e4002",
+        "type": "ui-group",
+        "name": "Atualização de firmware",
+        "page": "093118e5da274668",
+        "width": 6,
+        "height": 1,
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "093118e5da274668",
+        "type": "ui-page",
+        "name": "Monitoramento de Sala",
+        "ui": "24c10e1b3d0973bc",
+        "path": "/page1",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "79b7b5f70e440b9d",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "order": 1,
+        "className": "",
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "24c10e1b3d0973bc",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "79b7b5f70e440b9d",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#fcfcfd",
+            "primary": "#0d74ce",
+            "bgPage": "#f9f9fb",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9e0"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "0ab7d10184192811",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "@flowfuse/node-red-dashboard": "1.37.0",
+            "node-red-node-mysql": "3.0.3"
+        }
+    }
+]
